@@ -85,6 +85,7 @@ function render() {
   const showCosts = state.activePeriod === "total";
   $(".table-head").className = showCosts ? "table-head with-costs" : "table-head";
   $("#costs-heading").hidden = !showCosts;
+  $("#profit-heading").hidden = !showCosts;
   const podium = $("#podium");
   podium.replaceChildren();
   const order = ranked.length > 1 ? [1, 0, 2] : [0];
@@ -111,7 +112,7 @@ function render() {
     const current = state.activePeriod === "total" ? (team.weeks[week] ?? 0) : team.value;
     const row = document.createElement("div");
     row.className = showCosts ? "team-row with-costs" : "team-row";
-    row.innerHTML = `<span class="team-rank">${String(rank).padStart(2, "0")}</span><span class="team-name"></span><span class="team-week"><span class="bar-track"><span class="bar-fill" style="display:block;width:${Math.max(0, current / max * 100)}%"></span></span><span class="team-week-label">${money(current)}</span></span>${showCosts ? `<span class="team-cost"><span class="mobile-cost-label">Costs </span>${team.costs === null ? "—" : money(team.costs)}</span>` : ""}<span class="team-total">${money(team.value)}</span>`;
+    row.innerHTML = `<span class="team-rank">${String(rank).padStart(2, "0")}</span><span class="team-name"></span><span class="team-week"><span class="bar-track"><span class="bar-fill" style="display:block;width:${Math.max(0, current / max * 100)}%"></span></span><span class="team-week-label">${money(current)}</span></span><span class="team-total">${money(team.value)}</span>${showCosts ? `<span class="team-cost"><span class="mobile-cost-label">Costs </span>${team.costs === null ? "—" : money(team.costs)}</span><span class="team-profit"><span class="mobile-cost-label">Profit </span>${team.costs === null ? "—" : money(team.total - team.costs)}</span>` : ""}`;
     row.querySelector(".team-name").textContent = team.name;
     list.append(row);
   });

@@ -56,7 +56,7 @@ h2 { margin: 0; font: 800 30px/1.1 var(--font-display); letter-spacing: -.045em;
 .search-wrap input { min-width: 0; width: 100%; }
 .search-wrap input::placeholder { color: var(--color-muted); }
 .table-head { display: grid; grid-template-columns: 70px minmax(150px, 1fr) minmax(140px, .72fr) 120px; gap: 15px; padding: 22px 15px 10px; color: var(--color-muted); font-size: 9px; }
-.table-head.with-costs, .team-row.with-costs { grid-template-columns: 70px minmax(150px, 1fr) minmax(120px, .72fr) 100px 120px; }
+.table-head.with-costs, .team-row.with-costs { grid-template-columns: 70px minmax(150px, 1fr) minmax(120px, .72fr) 110px 100px 110px; }
 .amount-label { text-align: right; }
 .standings { border-top: 1px solid var(--color-rule); }
 .team-row { display: grid; grid-template-columns: 70px minmax(150px, 1fr) minmax(140px, .72fr) 120px; gap: 15px; align-items: center; min-height: 69px; padding: 10px 15px; border-bottom: 1px solid var(--color-rule); transition: background var(--dur-fast); }
@@ -69,6 +69,7 @@ h2 { margin: 0; font: 800 30px/1.1 var(--font-display); letter-spacing: -.045em;
 .team-week-label { width: 70px; color: var(--color-muted); font-size: 11px; font-variant-numeric: tabular-nums; text-align: right; }
 .team-total { text-align: right; font: 700 15px var(--font-display); font-variant-numeric: tabular-nums; }
 .team-cost { color: var(--color-muted); text-align: right; font: 700 13px var(--font-display); font-variant-numeric: tabular-nums; }
+.team-profit { text-align: right; font: 700 15px var(--font-display); font-variant-numeric: tabular-nums; }
 .mobile-cost-label { display: none; }
 .message { padding: 30px 15px; color: var(--color-muted); }
 .error { margin-top: 16px; padding: 13px 15px; border-left: 3px solid var(--color-accent-3); background: var(--color-paper-2); color: var(--color-ink); font-size: 13px; line-height: 1.5; }
@@ -123,15 +124,16 @@ footer #footer-date { margin-left: auto; font-variant-numeric: tabular-nums; }
   .search-wrap { width: 44%; }
   .table-head { grid-template-columns: 42px minmax(100px, 1fr) 94px; gap: 8px; padding-inline: 8px; }
   .table-head span:nth-child(3) { display: none; }
-  .table-head #costs-heading { display: none; }
+  .table-head #costs-heading, .table-head #profit-heading { display: none; }
   .team-row { grid-template-columns: 42px minmax(100px, 1fr) 94px; gap: 8px; min-height: 63px; padding: 9px 8px; }
   .table-head.with-costs, .team-row.with-costs { grid-template-columns: 42px minmax(100px, 1fr) 94px; }
   .team-week { grid-column: 2; grid-row: 2; }
   .team-name { grid-column: 2; }
   .team-rank { grid-row: 1 / span 2; }
   .team-total { grid-column: 3; grid-row: 1 / span 2; font-size: 13px; }
-  .team-row.with-costs .team-rank, .team-row.with-costs .team-total { grid-row: 1 / span 3; }
+  .team-row.with-costs .team-rank, .team-row.with-costs .team-total { grid-row: 1 / span 4; }
   .team-cost { grid-column: 2; grid-row: 3; text-align: left; font-size: 11px; }
+  .team-profit { grid-column: 2; grid-row: 4; text-align: left; font-size: 11px; }
   .mobile-cost-label { display: inline; }
   .bar-track { display: none; }
   .team-week-label { width: auto; text-align: left; }

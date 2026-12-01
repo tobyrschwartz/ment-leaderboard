@@ -38,6 +38,7 @@ function loadRows(rows) {
   const metricIndexes = Object.fromEntries(METRICS.map((name) => [name, headers.findIndex((header) => header.toLowerCase() === name.toLowerCase())]));
   const groupIndex = headers.findIndex((header) => header.toLowerCase() === "group name");
   const totalIndex = headers.findIndex((header) => header.toLowerCase() === "total revenue");
+  const costsIndex = headers.findIndex((header) => header.toLowerCase() === "total costs");
   if (groupIndex < 0) throw new Error("The published CSV needs a “Group Name” column.");
   const weekIndexes = headers.map((header, index) => ({ header, index })).filter(({ header }) => /^week\s/i.test(header));
   if (!weekIndexes.length) throw new Error("No weekly revenue columns were found in the published CSV.");
@@ -46,7 +47,7 @@ function loadRows(rows) {
     const weeks = weekIndexes.map(({ index }) => parseAmount(cells[index] || ""));
     const weeklySum = weeks.reduce((sum, value) => sum + (value ?? 0), 0);
     const metrics = Object.fromEntries(METRICS.map((name) => [name, (cells[metricIndexes[name]] || "").trim()]));
-    return { name: (cells[groupIndex] || "").trim(), order, weeks, total: parseAmount(cells[totalIndex] || "") ?? weeklySum, metrics };
+    return { name: (cells[groupIndex] || "").trim(), order, weeks, total: parseAmount(cells[totalIndex] || "") ?? weeklySum, costs: parseAmount(cells[costsIndex] || ""), metrics };
   }).filter((team) => team.name);
   const activeWeek = [...weekIndexes].reverse().find(({ index }) => rows.some((cells) => parseAmount(cells[index] || "") !== null));
   state.currentWeekPosition = activeWeek ? weekIndexes.findIndex((week) => week.index === activeWeek.index) : -1;
@@ -81,6 +82,10 @@ function rankings() {
 
 function render() {
   const ranked = rankings();
+  const showCosts = state.activePeriod === "total";
+  $(".table-head").className = showCosts ? "table-head with-costs" : "table-head";
+  $("#costs-heading").hidden = !showCosts;
+  $("#profit-heading").hidden = !showCosts;
   const podium = $("#podium");
   podium.replaceChildren();
   const order = ranked.length > 1 ? [1, 0, 2] : [0];
@@ -106,8 +111,8 @@ function render() {
   const week = state.activePeriod === "total" ? state.currentWeekPosition : state.weeks.findIndex((item) => item.index === Number(state.activePeriod));
     const current = state.activePeriod === "total" ? (team.weeks[week] ?? 0) : team.value;
     const row = document.createElement("div");
-    row.className = "team-row";
-    row.innerHTML = `<span class="team-rank">${String(rank).padStart(2, "0")}</span><span class="team-name"></span><span class="team-week"><span class="bar-track"><span class="bar-fill" style="display:block;width:${Math.max(0, current / max * 100)}%"></span></span><span class="team-week-label">${money(current)}</span></span><span class="team-total">${money(team.value)}</span>`;
+    row.className = showCosts ? "team-row with-costs" : "team-row";
+    row.innerHTML = `<span class="team-rank">${String(rank).padStart(2, "0")}</span><span class="team-name"></span><span class="team-week"><span class="bar-track"><span class="bar-fill" style="display:block;width:${Math.max(0, current / max * 100)}%"></span></span><span class="team-week-label">${money(current)}</span></span><span class="team-total">${money(team.value)}</span>${showCosts ? `<span class="team-cost"><span class="mobile-cost-label">Costs </span>${team.costs === null ? "—" : money(team.costs)}</span><span class="team-profit"><span class="mobile-cost-label">Profit </span>${team.costs === null ? "—" : money(team.total - team.costs)}</span>` : ""}`;
     row.querySelector(".team-name").textContent = team.name;
     list.append(row);
   });

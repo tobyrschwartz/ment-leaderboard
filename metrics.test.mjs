@@ -34,10 +34,10 @@ const context = vm.createContext({
 
 vm.runInContext(readFileSync(new URL("./app.js", import.meta.url), "utf8"), context);
 vm.runInContext(`loadRows([
-  ["Group Name", "Total Revenue", "Week 11/3 Revenue", "Shopify Sessions", "Shopify Orders", "Shopify Top Traffic Source", "Shopify Conversion Rate", "Social Views", "Social Likes", "Social Comments", "Social Shares"],
-  ["Team A", "$125.00", "$25.00", "1,234", "12", "Instagram", "2.5%", "4,000", "100", "8", "3"],
-  ["Team B", "$0.00", "", "", "", "", "", "", "", "", ""],
-  ["Team C", "$0.00", "", "", "", "", "", "TikTok: 9300\\nInstagram: 17,734", "Instagram: 340k TikTok: 406k", "Instagram 31, tiktok 1", "TikTok: N/AS\\n\\nSaved to fav: 90\\nInstagram: 10"]
+  ["Group Name", "Total Revenue", "Week 11/3 Revenue", "Shopify Sessions", "Shopify Orders", "Shopify Top Traffic Source", "Shopify Conversion Rate", "Social Views", "Social Likes", "Social Comments", "Social Shares", "Total Costs"],
+  ["Team A", "$125.00", "$25.00", "1,234", "12", "Instagram", "2.5%", "4,000", "100", "8", "3", "$20.00"],
+  ["Team B", "$0.00", "", "", "", "", "", "", "", "", "", "", ""],
+  ["Team C", "$0.00", "", "", "", "", "", "TikTok: 9300\\nInstagram: 17,734", "Instagram: 340k TikTok: 406k", "Instagram 31, tiktok 1", "TikTok: N/AS\\n\\nSaved to fav: 90\\nInstagram: 10", "$0.00"]
 ])`, context);
 
 const values = (selector) => elements.get(selector).children.map((item) => item.children[1].textContent);
@@ -55,13 +55,21 @@ assert.deepEqual(values("#social-metrics"), [
 
 const period = elements.get("#period");
 assert.match(elements.get("#updated").textContent, /Showing Week 11\/3/);
+assert.equal(elements.get("#costs-heading").hidden, true);
 period.listeners.change({ target: { value: "total" } });
 assert.match(elements.get("#updated").textContent, /Showing all-time revenue/);
+assert.equal(elements.get("#costs-heading").hidden, false);
+assert.match(elements.get("#standings").children[0].innerHTML, /team-cost.*\$20\.00/);
+assert.match(elements.get("#standings").children[2].innerHTML, /team-cost.*\$0\.00/);
 period.listeners.change({ target: { value: period.children[1].value } });
 assert.match(elements.get("#updated").textContent, /Showing Week 11\/3/);
+assert.equal(elements.get("#costs-heading").hidden, true);
+assert.doesNotMatch(elements.get("#standings").children[0].innerHTML, /team-cost/);
 vm.runInContext(`loadRows([
   ["Group Name", "Total Revenue", "Week 11/3 Revenue"],
   ["Team A", "$125.00", "$25.00"]
 ])`, context);
 assert.equal(period.value, period.children[1].value);
 assert.match(elements.get("#updated").textContent, /Showing Week 11\/3/);
+period.listeners.change({ target: { value: "total" } });
+assert.match(elements.get("#standings").children[0].innerHTML, /team-cost.*—/);
